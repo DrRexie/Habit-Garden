@@ -1,112 +1,62 @@
-interface ProgressRingProps {
-  completed: number;
-  total: number;
-  allBloomed: boolean;
-}
+import { useEffect, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
-export function ProgressRing({ completed, total, allBloomed }: ProgressRingProps) {
-  const size = 184;
-  const strokeWidth = 9;
-  const radius = (size - strokeWidth * 2 - 20) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const ratio = total > 0 ? Math.min(1, completed / total) : 0;
-  const dashOffset = circumference * (1 - ratio);
-  const center = size / 2;
-  const percent = total > 0 ? Math.round(ratio * 100) : 0;
+import { fonts, palette } from '../theme';
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+/** Today's progress as a gold ring with "done/total" in the middle. */
+export function ProgressRing({ done, total, size = 96, reduceMotion }: { done: number; total: number; size?: number; reduceMotion: boolean }) {
+  const stroke = 9;
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const ratio = total ? done / total : 0;
+  const [anim] = useState(() => new Animated.Value(ratio));
+
+  useEffect(() => {
+    if (reduceMotion) anim.setValue(ratio);
+    else Animated.timing(anim, { toValue: ratio, duration: 550, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [ratio, anim, reduceMotion]);
+
+  const offset = anim.interpolate({ inputRange: [0, 1], outputRange: [circ, 0] });
 
   return (
-    <div className="relative flex w-full flex-col items-center justify-center">
-      <div className="relative aspect-square w-[176px] max-w-full sm:w-[208px]">
-        <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full" role="img" aria-label={`Today's progress: ${completed} of ${total} habits completed`}>
-          <defs>
-            <linearGradient id="ring-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFF0BC" />
-              <stop offset="50%" stopColor="#D9AD46" />
-              <stop offset="100%" stopColor="#A67C28" />
-            </linearGradient>
-            <radialGradient id="ring-inner-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#D9AD46" stopOpacity={allBloomed ? '0.2' : '0.08'} />
-              <stop offset="100%" stopColor="#D9AD46" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          {/* Subtle geometric octagram frame behind the ring */}
-          <rect
-            x={center - 68}
-            y={center - 68}
-            width="136"
-            height="136"
-            rx="4"
-            fill="none"
-            stroke="#D9AD46"
-            strokeOpacity={allBloomed ? '0.36' : '0.14'}
-            strokeWidth="0.75"
-          />
-          <rect
-            x={center - 68}
-            y={center - 68}
-            width="136"
-            height="136"
-            rx="4"
-            fill="none"
-            stroke="#D9AD46"
-            strokeOpacity={allBloomed ? '0.36' : '0.14'}
-            strokeWidth="0.75"
-            transform={`rotate(45 ${center} ${center})`}
-          />
-
-          {/* Soft inner glow */}
-          <circle cx={center} cy={center} r={radius - 4} fill="url(#ring-inner-glow)" />
-
-          {/* Background track */}
-          <circle
-            cx={center}
-            cy={center}
-            r={radius}
-            fill="none"
-            stroke="#243554"
-            strokeWidth={strokeWidth}
-          />
-
-          {/* Thin ornamental inner hairline */}
-          <circle
-            cx={center}
-            cy={center}
-            r={radius - 11}
-            fill="none"
-            stroke="#D9AD46"
-            strokeOpacity={allBloomed ? '0.45' : '0.18'}
-            strokeWidth="0.75"
-            strokeDasharray="2 5"
-          />
-
-          {/* Progress stroke */}
-          <circle
-            cx={center}
-            cy={center}
-            r={radius}
-            fill="none"
-            stroke="url(#ring-gold-grad)"
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={dashOffset}
-            transform={`rotate(-90 ${center} ${center})`}
-            className="transition-[stroke-dashoffset] duration-500 ease-out"
-          />
-        </svg>
-
-        {/* Center figure */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="font-display text-5xl font-semibold leading-none tracking-tight text-[#F4ECE0] tabular-nums sm:text-[54px]">
-            {completed}
-            <span className="text-3xl font-medium text-[#B8A88C]">/{total}</span>
-          </span>
-          <span className="mt-2 text-xs font-medium tracking-wide text-[#D9AD46] tabular-nums">
-            {total === 0 ? 'Add a habit' : allBloomed ? 'Garden in bloom' : `${percent}% today`}
-          </span>
-        </div>
-      </div>
-    </div>
+    <View
+      style={{ width: size, height: size }}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Today's progress"
+      accessibilityValue={{ min: 0, max: total, now: done, text: `${done} of ${total} habits done` }}
+    >
+      <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.12)" strokeWidth={stroke} fill="none" />
+        <AnimatedCircle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={palette.gold}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={`${circ} ${circ}`}
+          strokeDashoffset={offset}
+        />
+      </Svg>
+      <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">
+        <Text style={styles.count} maxFontSizeMultiplier={1.3}>
+          {done}/{total}
+        </Text>
+        <Text style={styles.label} maxFontSizeMultiplier={1.3}>
+          today
+        </Text>
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  center: { alignItems: 'center', justifyContent: 'center' },
+  count: { fontFamily: fonts.medium, fontSize: 22, color: '#F3E6C8' },
+  label: { fontFamily: fonts.body, fontSize: 11, color: '#C8BFA6', marginTop: 1 },
+});

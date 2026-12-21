@@ -1,6 +1,0 @@
-{
-  "name": "DrRexie Habit Garden",
-  "description": "A Desert Gold daily habit garden where each habit grows from seed to flower as you build your streak.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
