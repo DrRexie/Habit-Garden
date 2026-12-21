@@ -68,17 +68,17 @@ The project URL and publishable key are public by design and are built in (`src/
 
 1. **Google Cloud Console** → APIs & Services → OAuth consent screen: app name *Habit Garden*, your support email, scopes `email`, `profile`, `openid`. Publish it ("In production").
 2. Credentials → Create credentials → **OAuth client ID** → *Web application*.
-   - Authorized JavaScript origins: your Vercel URL (for example `https://habit-garden.vercel.app`)
+   - Authorized JavaScript origins: `https://habit-garden-tau.vercel.app`
    - Authorized redirect URI: `https://xkjkajxqnagdaxwyicfn.supabase.co/auth/v1/callback`
 3. **Supabase** → rex-console → Authentication → Sign In / Providers → **Google**: turn it on and paste the Client ID and Client Secret.
 4. Supabase → Authentication → **URL Configuration** → Redirect URLs, add:
-   - `https://YOUR-VERCEL-URL/auth-callback`
+   - `https://habit-garden-tau.vercel.app/auth-callback`
    - `habitgarden://auth-callback` (the iPhone and Android app)
    - `exp://**` (only while testing in Expo Go)
 
 ## Web version (Vercel)
 
-`vercel.json` builds the web app with `npx expo export --platform web` and serves `dist/` as a single-page app. Every push to `main` deploys automatically.
+Live at **https://habit-garden-tau.vercel.app**. `vercel.json` builds the web app with `npx expo export --platform web` and serves `dist/` as a single-page app. Every push to `main` deploys automatically.
 
 ## Publish to the App Store and Google Play
 
