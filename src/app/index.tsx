@@ -149,7 +149,7 @@ export default function GardenScreen() {
                 <Pressable
                   onPress={() => setEditing((e) => !e)}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: editing }}
+                  aria-selected={editing}
                   style={({ pressed }) => [
                     styles.pill,
                     { borderColor: editing ? palette.gold : t.line, backgroundColor: editing ? palette.gold : 'transparent', opacity: pressed ? 0.7 : 1 },

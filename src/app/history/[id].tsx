@@ -114,7 +114,8 @@ export default function HistoryScreen() {
                     feedbackSelect(state.settings);
                   }}
                   accessibilityRole="checkbox"
-                  accessibilityState={{ checked: on, disabled: future }}
+                  aria-checked={on}
+                  aria-disabled={future}
                   accessibilityLabel={fromKey(d).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
                   style={styles.cell}
                 >

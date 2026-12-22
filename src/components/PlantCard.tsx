@@ -90,7 +90,8 @@ function PlantCardBase(p: Props) {
         delayLongPress={350}
         disabled={editing}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: done, disabled: editing }}
+        aria-checked={done}
+        aria-disabled={editing}
         accessibilityLabel={`${habit.name}. ${STAGE_NAMES[stage]}, ${streak} day streak`}
         accessibilityHint="Double tap to tick for today. Long press for history."
         style={({ pressed }) => [styles.tap, pressed && { opacity: 0.85 }]}
