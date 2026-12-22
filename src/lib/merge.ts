@@ -73,7 +73,9 @@ export function mergeGarden(local: GardenState, remote: RemoteHabit[]): { state:
     // This device is newer (or the same).
     if (l) {
       kept.push({ habit: l.h, order: l.i });
-      if (!pristine(l.h) && (!r || localAt > remoteAt)) push.push(toRow(l.h, l.i, false));
+      // Upload every habit the cloud lacks, untouched starters included, so a second device
+      // gets the whole garden and not just the habits ticked so far.
+      if (!r || localAt > remoteAt) push.push(toRow(l.h, l.i, false));
     } else if (t) {
       tombstones.push(t);
       // Tell the cloud only if it still has a live copy (a habit that never synced needs nothing).

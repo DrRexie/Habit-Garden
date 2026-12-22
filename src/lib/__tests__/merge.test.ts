@@ -26,6 +26,18 @@ describe('mergeGarden', () => {
     ]);
   });
 
+  it('uploads untouched starter habits along with ticked ones', () => {
+    const { push } = mergeGarden(state([habit('a', 10, ['2026-12-20']), habit('b', 0), habit('c', 0)]), []);
+    expect(push.map((p) => p.id).sort()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('uploads starters the cloud is missing once it already holds part of this garden', () => {
+    const local = state([habit('a', 10, ['2026-12-20']), habit('b', 0)]);
+    const { state: s, push } = mergeGarden(local, [row('a', 10, { days: ['2026-12-20'], position: 0 })]);
+    expect(s.habits.map((h) => h.id)).toEqual(['a', 'b']);
+    expect(push.map((p) => p.id)).toEqual(['b']);
+  });
+
   it('downloads the cloud garden onto a fresh install instead of duplicating starters', () => {
     const fresh = initialState('2026-12-21');
     const { state: s, push } = mergeGarden(fresh, [row('x', 1000, { days: ['2026-12-20'], position: 0 }), row('y', 1000, { position: 1 })]);
